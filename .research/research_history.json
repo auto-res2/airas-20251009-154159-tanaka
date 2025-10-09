@@ -89,7 +89,149 @@
         "CNN/DailyMail",
         "BooksCorpus-Test",
         "Noisy-WikiText-2"
-      ]
+      ],
+      "external_resources": {
+        "hugging_face": {
+          "models": [
+            {
+              "id": "EleutherAI/gpt-neo-125m",
+              "author": "EleutherAI",
+              "sha": "21def0189f5705e2521767faed922f1f15e7d7db",
+              "created_at": "2022-03-02T23:29:04+00:00",
+              "last_modified": "2024-01-31T20:29:39+00:00",
+              "private": false,
+              "gated": false,
+              "disabled": false,
+              "downloads": 147666,
+              "likes": 217,
+              "siblings": [
+                {
+                  "rfilename": ".gitattributes"
+                },
+                {
+                  "rfilename": "README.md"
+                },
+                {
+                  "rfilename": "config.json"
+                },
+                {
+                  "rfilename": "flax_model.msgpack"
+                },
+                {
+                  "rfilename": "generation_config.json"
+                },
+                {
+                  "rfilename": "merges.txt"
+                },
+                {
+                  "rfilename": "model.safetensors"
+                },
+                {
+                  "rfilename": "pytorch_model.bin"
+                },
+                {
+                  "rfilename": "rust_model.ot"
+                },
+                {
+                  "rfilename": "special_tokens_map.json"
+                }
+              ],
+              "card_data": {
+                "license": "mit",
+                "language": [
+                  "en"
+                ],
+                "tags": [
+                  "text generation",
+                  "pytorch",
+                  "causal-lm"
+                ],
+                "datasets": [
+                  "EleutherAI/pile"
+                ],
+                "task_categories": [],
+                "size_categories": [],
+                "metrics": [],
+                "widget": []
+              },
+              "tags": [
+                "transformers",
+                "pytorch",
+                "jax",
+                "rust",
+                "safetensors",
+                "gpt_neo",
+                "text-generation",
+                "text generation",
+                "causal-lm",
+                "en",
+                "dataset:EleutherAI/pile",
+                "arxiv:2101.00027",
+                "license:mit",
+                "autotrain_compatible",
+                "endpoints_compatible",
+                "region:us"
+              ],
+              "pipeline_tag": "text-generation",
+              "library_name": "transformers",
+              "readme": "---\nlanguage:\n- en\ntags:\n- text generation\n- pytorch\n- causal-lm\nlicense: mit\ndatasets:\n- EleutherAI/pile\n---\n\n# GPT-Neo 125M\n\n## Model Description\n\nGPT-Neo 125M is a transformer model designed using EleutherAI's replication of the GPT-3 architecture. GPT-Neo refers to the class of models, while 125M represents the number of parameters of this particular pre-trained model.\n\n## Training data\n\nGPT-Neo 125M was trained on the Pile, a large scale curated dataset created by EleutherAI for the purpose of training this model.\n\n## Training procedure\n\nThis model was trained on the Pile for 300 billion tokens over 572,300 steps. It was trained as a masked autoregressive language model, using cross-entropy loss.\n\n## Intended Use and Limitations\n\nThis way, the model learns an inner representation of the English language that can then be used to extract features useful for downstream tasks. The model is best at what it was pretrained for however, which is generating texts from a prompt.\n\n### How to use\n\nYou can use this model directly with a pipeline for text generation. This example generates a different sequence each time it's run:\n\n```py\n>>> from transformers import pipeline\n>>> generator = pipeline('text-generation', model='EleutherAI/gpt-neo-125M')\n>>> generator(\"EleutherAI has\", do_sample=True, min_length=20)\n\n[{'generated_text': 'EleutherAI has made a commitment to create new software packages for each of its major clients and has'}]\n```\n\n### Limitations and Biases\n\nGPT-Neo was trained as an autoregressive language model. This means that its core functionality is taking a string of text and predicting the next token. While language models are widely used for tasks other than this, there are a lot of unknowns with this work.\n\nGPT-Neo was trained on the Pile, a dataset known to contain profanity, lewd, and otherwise abrasive language. Depending on your usecase GPT-Neo may produce socially unacceptable text. See Sections 5 and 6 of the Pile paper for a more detailed analysis of the biases in the Pile.\n\nAs with all language models, it is hard to predict in advance how GPT-Neo will respond to particular prompts and offensive content may occur without warning. We recommend having a human curate or filter the outputs before releasing them, both to censor undesirable content and to improve the quality of the results. \n\n## Eval results\n\nTBD\n\n### Down-Stream Applications\n\nTBD\n\n### BibTeX entry and citation info\n\nTo cite this model, use\n```bibtex\n\n@software{gpt-neo,\n\n  author       = {Black, Sid and\n                  Leo, Gao and\n                  Wang, Phil and\n                  Leahy, Connor and\n                  Biderman, Stella},\n  title        = {{GPT-Neo: Large Scale Autoregressive Language \n                   Modeling with Mesh-Tensorflow}},\n  month        = mar,\n  year         = 2021,\n  note         = {{If you use this software, please cite it using \n                   these metadata.}},\n  publisher    = {Zenodo},\n  version      = {1.0},\n  doi          = {10.5281/zenodo.5297715},\n  url          = {https://doi.org/10.5281/zenodo.5297715}\n}\n\n@article{gao2020pile,\n  title={The Pile: An 800GB Dataset of Diverse Text for Language Modeling},\n  author={Gao, Leo and Biderman, Stella and Black, Sid and Golding, Laurence and Hoppe, Travis and Foster, Charles and Phang, Jason and He, Horace and Thite, Anish and Nabeshima, Noa and others},\n  journal={arXiv preprint arXiv:2101.00027},\n  year={2020}\n}\n\n```\n# [Open LLM Leaderboard Evaluation Results](https://huggingface.co/spaces/HuggingFaceH4/open_llm_leaderboard)\nDetailed results can be found [here](https://huggingface.co/datasets/open-llm-leaderboard/details_EleutherAI__gpt-neo-125m)\n\n| Metric                | Value                     |\n|-----------------------|---------------------------|\n| Avg.                  | 25.79   |\n| ARC (25-shot)         | 22.95          |\n| HellaSwag (10-shot)   | 30.26    |\n| MMLU (5-shot)         | 25.97         |\n| TruthfulQA (0-shot)   | 45.58   |\n| Winogrande (5-shot)   | 51.78   |\n| GSM8K (5-shot)        | 0.3        |\n| DROP (3-shot)         | 3.69         |\n",
+              "extracted_code": "from transformers import pipeline\ngenerator = pipeline('text-generation', model='EleutherAI/gpt-neo-125M')\ngenerator(\"EleutherAI has\", do_sample=True, min_length=20)"
+            }
+          ],
+          "datasets": [
+            {
+              "id": "mikasenghaas/wikitext-2",
+              "author": "mikasenghaas",
+              "sha": "f7836bd4080d244e6507fcf70604c740d73a230a",
+              "created_at": "2024-10-11T09:10:44+00:00",
+              "last_modified": "2024-10-11T09:10:47+00:00",
+              "private": false,
+              "gated": false,
+              "disabled": false,
+              "downloads": 1415,
+              "likes": 4,
+              "siblings": [
+                {
+                  "rfilename": ".gitattributes"
+                },
+                {
+                  "rfilename": "README.md"
+                },
+                {
+                  "rfilename": "data/test-00000-of-00001.parquet"
+                },
+                {
+                  "rfilename": "data/train-00000-of-00001.parquet"
+                },
+                {
+                  "rfilename": "data/validation-00000-of-00001.parquet"
+                }
+              ],
+              "card_data": {
+                "language": [],
+                "tags": [],
+                "datasets": [],
+                "task_categories": [],
+                "size_categories": [],
+                "metrics": [],
+                "widget": []
+              },
+              "tags": [
+                "size_categories:10K<n<100K",
+                "format:parquet",
+                "modality:text",
+                "library:datasets",
+                "library:pandas",
+                "library:mlcroissant",
+                "library:polars",
+                "region:us"
+              ],
+              "readme": "---\ndataset_info:\n  features:\n  - name: text\n    dtype: string\n  splits:\n  - name: train\n    num_bytes: 10755392\n    num_examples: 17556\n  - name: validation\n    num_bytes: 1128040\n    num_examples: 1841\n  - name: test\n    num_bytes: 1268541\n    num_examples: 2183\n  download_size: 7554554\n  dataset_size: 13151973\nconfigs:\n- config_name: default\n  data_files:\n  - split: train\n    path: data/train-*\n  - split: validation\n    path: data/validation-*\n  - split: test\n    path: data/test-*\n---\n",
+              "extracted_code": ""
+            }
+          ]
+        }
+      }
     }
   },
   "idea_info_history": [

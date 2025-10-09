@@ -1,0 +1,97 @@
+# config/smoke_test.yaml
+# Smoke-test – tiny synthetic datasets to exercise every algorithm variation.
+experiments:
+  # ---------------------------------------------------------------- LoRA-less full-param
+  - run_id: fullparam_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: gpt
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 0
+        alpha: 1
+    algorithm: full-param
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      log_every_steps: 10
+  # ---------------------------------------------------------------- Plain LoRA (no resets)
+  - run_id: lora_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: gpt
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: LoRA
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      log_every_steps: 10
+  # ---------------------------------------------------------------- ReLoRA baseline
+  - run_id: relora_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: gpt
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: ReLoRA
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      reset_interval_steps: 50
+      log_every_steps: 10
+  # ---------------------------------------------------------------- CoReLoRA proposed
+  - run_id: corelora_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: gpt
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 5
+      T: 2.0
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      reset_interval_steps: 50
+      log_every_steps: 10

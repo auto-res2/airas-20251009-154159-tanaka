@@ -1,1 +1,20 @@
-# Please list the required python packages.
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "corelora-experiments"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.0",
+  "numpy",
+  "tqdm",
+  "pyyaml",
+  "pandas",
+  "matplotlib>=3.7",
+  "seaborn",
+  "datasets>=2.14",
+  "transformers>=4.32",
+  "sentencepiece",
+]

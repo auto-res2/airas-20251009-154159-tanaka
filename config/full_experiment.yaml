@@ -1,0 +1,236 @@
+# config/full_experiment.yaml
+# Full experimental suite covering all variants & scales on WikiText-2.
+experiments:
+  # =============================== 125M PARAMETER MODEL ==============================
+  - run_id: fullparam_125m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 768
+      n_layers: 12
+      n_heads: 12
+      lora:
+        r: 0
+        alpha: 1
+    algorithm: full-param
+    train_params:
+      epochs: 3
+      batch_size: 32
+      lr: 3e-4
+      log_every_steps: 250
+  - run_id: lora_125m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 768
+      n_layers: 12
+      n_heads: 12
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: LoRA
+    train_params:
+      epochs: 3
+      batch_size: 32
+      lr: 3e-4
+      log_every_steps: 250
+  - run_id: relora_125m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 768
+      n_layers: 12
+      n_heads: 12
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: ReLoRA
+    train_params:
+      epochs: 3
+      batch_size: 32
+      lr: 3e-4
+      reset_interval_steps: 5000
+      log_every_steps: 250
+  - run_id: corelora_125m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 768
+      n_layers: 12
+      n_heads: 12
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 100
+      T: 2.0
+    train_params:
+      epochs: 3
+      batch_size: 32
+      lr: 3e-4
+      reset_interval_steps: 5000
+      log_every_steps: 250
+
+  # =============================== 350M PARAMETER MODEL ==============================
+  - run_id: fullparam_350m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 1024
+      n_layers: 24
+      n_heads: 16
+      lora:
+        r: 0
+        alpha: 1
+    algorithm: full-param
+    train_params:
+      epochs: 3
+      batch_size: 16
+      lr: 3e-4
+      log_every_steps: 250
+  - run_id: lora_350m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 1024
+      n_layers: 24
+      n_heads: 16
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: LoRA
+    train_params:
+      epochs: 3
+      batch_size: 16
+      lr: 3e-4
+      log_every_steps: 250
+  - run_id: relora_350m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 1024
+      n_layers: 24
+      n_heads: 16
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: ReLoRA
+    train_params:
+      epochs: 3
+      batch_size: 16
+      lr: 3e-4
+      reset_interval_steps: 5000
+      log_every_steps: 250
+  - run_id: corelora_350m
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 1024
+      n_layers: 24
+      n_heads: 16
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 100
+      T: 2.0
+    train_params:
+      epochs: 3
+      batch_size: 16
+      lr: 3e-4
+      reset_interval_steps: 5000
+      log_every_steps: 250
+
+  # =============================== 1.3B PARAMETER MODEL =============================
+  - run_id: lora_1.3b
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 2048
+      n_layers: 24
+      n_heads: 32
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: LoRA
+    train_params:
+      epochs: 3
+      batch_size: 8
+      lr: 3e-4
+      log_every_steps: 250
+  - run_id: relora_1.3b
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 2048
+      n_layers: 24
+      n_heads: 32
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: ReLoRA
+    train_params:
+      epochs: 3
+      batch_size: 8
+      lr: 3e-4
+      reset_interval_steps: 5000
+      log_every_steps: 250
+  - run_id: corelora_1.3b
+    dataset:
+      name: wikitext-2
+      seq_len: 1024
+      val_split: 0.05
+    model:
+      name: gpt
+      d_model: 2048
+      n_layers: 24
+      n_heads: 32
+      lora:
+        r: 128
+        alpha: 256
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 100
+      T: 2.0
+    train_params:
+      epochs: 3
+      batch_size: 8
+      lr: 3e-4
+      reset_interval_steps: 5000
+      log_every_steps: 250
+]

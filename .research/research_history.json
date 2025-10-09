@@ -2,5 +2,13 @@
   "research_topic": "New Lora Method in LLM",
   "queries": [
     "LoRA low-rank adaptation LLM"
+  ],
+  "research_study_list": [
+    {
+      "title": "ReLoRA: High-Rank Training Through Low-Rank Updates"
+    },
+    {
+      "title": "The Expressive Power of Low-Rank Adaptation"
+    }
   ]
 }

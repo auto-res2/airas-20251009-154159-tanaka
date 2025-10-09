@@ -99,6 +99,10 @@ class GPTLikeModel(nn.Module):
 
 
 def _replace_linear_with_lora(module: nn.Module, r: int = 8, alpha: int = 32):
+    # Skip replacing internal layers of MultiheadAttention as it requires specific weight structure
+    if isinstance(module, nn.MultiheadAttention):
+        return
+
     for name, child in list(module.named_children()):
         if isinstance(child, nn.Linear):
             lora_layer = LoRALinear(child.in_features, child.out_features, r=r, alpha=alpha, bias=child.bias is not None)
@@ -117,6 +121,17 @@ def get_model(cfg: Dict[str, Any]) -> nn.Module:
                              d_model=cfg.get("d_model", 256),
                              n_layers=cfg.get("n_layers", 4),
                              n_heads=cfg.get("n_heads", 4),
+                             dropout=cfg.get("dropout", 0.1))
+        # Apply LoRA replacement so that algorithms can merge/reset
+        lora_cfg = cfg.get("lora", {"r": 8, "alpha": 32})
+        _replace_linear_with_lora(model, **lora_cfg)
+        return model
+    elif name == "gpt_125m":
+        # GPT-125M: d_model=768, n_layers=12, n_heads=12 (similar to GPT-2 small)
+        model = GPTLikeModel(vocab_size=cfg["vocab_size"],
+                             d_model=cfg.get("d_model", 768),
+                             n_layers=cfg.get("n_layers", 12),
+                             n_heads=cfg.get("n_heads", 12),
                              dropout=cfg.get("dropout", 0.1))
         # Apply LoRA replacement so that algorithms can merge/reset
         lora_cfg = cfg.get("lora", {"r": 8, "alpha": 32})
@@ -201,11 +216,13 @@ class CoReLoRATrainer(BaseLoRATrainer):
         shift_labels = batch["input_ids"][:, 1:].contiguous()
         loss = F.cross_entropy(shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1))
 
-        if self.steps_left_consistency > 0:
-            with torch.no_grad():
-                old_logits = self.cached_logits[:, : logit_subset(shift_logits.size(1)), :]
-            cons_loss = self._kl_div(shift_logits[:, : old_logits.size(1), :], old_logits)
-            loss = loss + self.lambda_cons * cons_loss
+        if self.steps_left_consistency > 0 and self.cached_logits is not None:
+            # Only apply consistency loss if batch sizes match
+            if shift_logits.size(0) == self.cached_logits.size(0):
+                with torch.no_grad():
+                    old_logits = self.cached_logits[:, : logit_subset(shift_logits.size(1)), :]
+                cons_loss = self._kl_div(shift_logits[:, : old_logits.size(1), :], old_logits)
+                loss = loss + self.lambda_cons * cons_loss
             self.steps_left_consistency -= 1
 
         loss.backward()

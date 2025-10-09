@@ -1,0 +1,22 @@
+algorithm: CoReLoRA
+algorithm_params:
+  K: 100
+  T: 2.0
+  lambda_cons: 0.1
+dataset:
+  hf_id: mikasenghaas/wikitext-2
+  name: wikitext-2
+  noise_prob: 0.0
+  seq_len: 128
+model:
+  lora:
+    alpha: 32
+    r: 16
+  name: gpt_125m
+run_id: corelora10_1k
+train_params:
+  batch_size: 64
+  epochs: 3
+  log_every_steps: 200
+  lr: 3e-4
+  reset_interval_steps: 1000

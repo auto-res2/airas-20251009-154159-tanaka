@@ -1,0 +1,61 @@
+{
+  "run_id": "relora_1k",
+  "config": {
+    "algorithm": "ReLoRA",
+    "dataset": {
+      "hf_id": "mikasenghaas/wikitext-2",
+      "name": "wikitext-2",
+      "noise_prob": 0.0,
+      "seq_len": 128
+    },
+    "model": {
+      "lora": {
+        "alpha": 32,
+        "r": 16
+      },
+      "name": "gpt_125m",
+      "vocab_size": 50257
+    },
+    "run_id": "relora_1k",
+    "train_params": {
+      "batch_size": 64,
+      "epochs": 3,
+      "log_every_steps": 200,
+      "lr": "3e-4",
+      "reset_interval_steps": 1000
+    }
+  },
+  "metrics": {
+    "step": [
+      200,
+      400,
+      600,
+      800
+    ],
+    "train_loss": [
+      7.50518274307251,
+      7.572802543640137,
+      7.4943366050720215,
+      7.544228553771973
+    ],
+    "val_loss": [
+      7.594777567633267,
+      7.588540077209473,
+      7.581725696037555,
+      7.569403599048483
+    ],
+    "val_ppl": [
+      1987.7876540100517,
+      1975.4274359985247,
+      1962.0118817358054,
+      1937.9841212515319
+    ]
+  },
+  "summary": {
+    "final/step": 800,
+    "final/train_loss": 7.544228553771973,
+    "final/val_loss": 7.569403599048483,
+    "final/val_ppl": 1937.9841212515319,
+    "wall_clock_s": 400.41910672187805
+  }
+}

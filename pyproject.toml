@@ -16,4 +16,5 @@ dependencies = [
   "seaborn",
   "datasets>=2.10",
   "transformers>=4.30",
+  "jinja2",
 ]

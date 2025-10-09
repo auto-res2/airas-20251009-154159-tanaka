@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import yaml
+from jinja2 import Template
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_ROOT = REPO_ROOT / "src"
@@ -38,15 +39,9 @@ class Tee:
 
 
 def _run_subprocess(cmd: List[str], log_stdout: Path, log_stderr: Path) -> None:
+    # Use shell redirection to avoid subprocess pipe deadlocks
     with open(log_stdout, "w") as out_f, open(log_stderr, "w") as err_f:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
-        # Tee behaviour -------------------------------------------------------
-        for line in proc.stdout:
-            sys.stdout.write(line)
-            out_f.write(line)
-        for line in proc.stderr:
-            sys.stderr.write(line)
-            err_f.write(line)
+        proc = subprocess.Popen(cmd, stdout=out_f, stderr=err_f, text=True)
         proc.wait()
         if proc.returncode != 0:
             raise subprocess.CalledProcessError(proc.returncode, cmd)
@@ -70,7 +65,12 @@ def _prepare_run_configs(base_cfg: Dict[str, Any], results_dir: Path) -> List[Pa
 def main(args):
     cfg_path = REPO_ROOT / ("config/smoke_test.yaml" if args.smoke_test else "config/full_experiment.yaml")
     with open(cfg_path) as f:
-        base_cfg = yaml.safe_load(f)
+        template_content = f.read()
+
+    # Render Jinja2 template
+    template = Template(template_content)
+    rendered_yaml = template.render()
+    base_cfg = yaml.safe_load(rendered_yaml)
 
     results_dir = Path(args.results_dir).resolve()
     results_dir.mkdir(parents=True, exist_ok=True)

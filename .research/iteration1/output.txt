@@ -1,0 +1,13 @@
+=== [PHASE 2/2] Full experiment start Thu Oct  9 07:05:10 PM UTC 2025 ===
+
+>>> Launching relora_1k
+$ /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.venv/bin/python3 -m src.train --config /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/relora_1k/exp_config.yaml --results-dir /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/relora_1k
+
+
+>>> Launching corelora05_1k
+$ /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.venv/bin/python3 -m src.train --config /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/corelora05_1k/exp_config.yaml --results-dir /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/corelora05_1k
+
+
+>>> Launching corelora10_1k
+$ /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.venv/bin/python3 -m src.train --config /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/corelora10_1k/exp_config.yaml --results-dir /home/toma/pt80-1-a-14/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/corelora10_1k
+

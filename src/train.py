@@ -64,7 +64,9 @@ def train(config: Dict[str, Any], results_dir: str) -> None:  # noqa: C901 – l
     model.to(device)
 
     # 3. Optimiser & (Co)ReLoRA wrapper ---------------------------------------
-    optim = _build_optimizer(model, config["train_params"].get("lr", 3e-4))
+    lr = config["train_params"].get("lr", 3e-4)
+    lr = float(lr)  # Ensure lr is a float (YAML may parse scientific notation as string)
+    optim = _build_optimizer(model, lr)
     algo = config.get("algorithm", "ReLoRA")
     algo_params = config.get("algorithm_params", {})
     if algo == "CoReLoRA":
@@ -89,7 +91,7 @@ def train(config: Dict[str, Any], results_dir: str) -> None:  # noqa: C901 – l
         for batch in pbar:
             batch = {k: v.to(device) for k, v in batch.items()}
             out = trainer.step(batch)
-            loss = out["loss"].item() if isinstance(out, dict) else out
+            loss = out["loss"].item() if isinstance(out, dict) else out.item()
             global_step += 1
 
             if global_step % log_every == 0:

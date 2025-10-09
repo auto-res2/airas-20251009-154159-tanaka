@@ -138,8 +138,8 @@ def get_dataloaders(dataset_cfg: Dict, batch_size: int = 32) -> Tuple[DataLoader
         # --------------- Load HF dataset ------------------------------------
         hf_id = dataset_cfg.get("hf_id", "mikasenghaas/wikitext-2")
         ds = load_dataset(hf_id)
-        train_text = ds["train"]["text"]
-        val_text = ds["validation"]["text"]
+        train_text = list(ds["train"]["text"])  # Convert to list for tokenizer
+        val_text = list(ds["validation"]["text"])
 
         # --------------- Build sequences ------------------------------------
         train_seqs = _build_fixed_length_sequences(tokenizer, train_text, seq_len)
@@ -152,7 +152,7 @@ def get_dataloaders(dataset_cfg: Dict, batch_size: int = 32) -> Tuple[DataLoader
         raise ValueError(f"Unknown dataset '{name}'.")
 
     # ------------------ DataLoaders -----------------------------------------
-    dl_kwargs = dict(batch_size=batch_size, shuffle=True, num_workers=2, pin_memory=torch.cuda.is_available())
+    dl_kwargs = dict(batch_size=batch_size, shuffle=True, num_workers=0, pin_memory=torch.cuda.is_available())
     dl_train = DataLoader(train_ds, **dl_kwargs)
     dl_val = DataLoader(val_ds, **{**dl_kwargs, "shuffle": False})
 

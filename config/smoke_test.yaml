@@ -1,0 +1,132 @@
+# config/smoke_test.yaml
+# Lightweight – runs on the synthetic dataset to ensure pipeline integrity.
+# Mirrors EVERY run-variation from *full_experiment.yaml* with tiny settings.
+experiments:
+{% for period in [20, 50, 100] %}
+  - run_id: relora_{{ period }}_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: toy_transformer
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: ReLoRA
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      reset_interval_steps: {{ period }}
+      log_every_steps: 5
+  - run_id: corelora05_{{ period }}_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: toy_transformer
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 5
+      T: 2.0
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      reset_interval_steps: {{ period }}
+      log_every_steps: 5
+  - run_id: corelora10_{{ period }}_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: toy_transformer
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.10
+      K: 5
+      T: 2.0
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      reset_interval_steps: {{ period }}
+      log_every_steps: 5
+  - run_id: corelora_t1_{{ period }}_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: toy_transformer
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 5
+      T: 1.0
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      reset_interval_steps: {{ period }}
+      log_every_steps: 5
+  - run_id: corelora_kx4_{{ period }}_smoke
+    dataset:
+      name: synthetic
+      vocab_size: 100
+      seq_len: 32
+      val_split: 0.1
+    model:
+      name: toy_transformer
+      vocab_size: 100
+      d_model: 64
+      n_layers: 2
+      n_heads: 2
+      lora:
+        r: 4
+        alpha: 8
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 20  # 4× longer than baseline K=5
+      T: 2.0
+    train_params:
+      epochs: 1
+      batch_size: 8
+      lr: 1e-3
+      reset_interval_steps: {{ period }}
+      log_every_steps: 5
+{% endfor %}

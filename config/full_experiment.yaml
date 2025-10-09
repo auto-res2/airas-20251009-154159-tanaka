@@ -1,0 +1,196 @@
+# config/full_experiment.yaml
+# Robustness-ablation experiment grid: 3 reset periods × 5 method variants.
+# Dataset: WikiText-2 (clean); Model: GPT-125 M equivalent trained from scratch.
+
+experiments:
+  # -------------------------------- RESET = 1 k -----------------------------
+  - run_id: relora_1k
+    dataset:
+      name: wikitext-2
+      seq_len: 128
+      noise_prob: 0.0
+      hf_id: mikasenghaas/wikitext-2
+    model:
+      name: gpt_125m
+      lora:
+        r: 16
+        alpha: 32
+    algorithm: ReLoRA
+    train_params:
+      epochs: 3
+      batch_size: 64
+      lr: 3e-4
+      reset_interval_steps: 1000
+      log_every_steps: 200
+
+  - run_id: corelora05_1k
+    dataset:
+      name: wikitext-2
+      seq_len: 128
+      noise_prob: 0.0
+      hf_id: mikasenghaas/wikitext-2
+    model:
+      name: gpt_125m
+      lora:
+        r: 16
+        alpha: 32
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 100
+      T: 2.0
+    train_params:
+      epochs: 3
+      batch_size: 64
+      lr: 3e-4
+      reset_interval_steps: 1000
+      log_every_steps: 200
+
+  - run_id: corelora10_1k
+    dataset:
+      name: wikitext-2
+      seq_len: 128
+      noise_prob: 0.0
+      hf_id: mikasenghaas/wikitext-2
+    model:
+      name: gpt_125m
+      lora:
+        r: 16
+        alpha: 32
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.10
+      K: 100
+      T: 2.0
+    train_params:
+      epochs: 3
+      batch_size: 64
+      lr: 3e-4
+      reset_interval_steps: 1000
+      log_every_steps: 200
+
+  - run_id: corelora_t1_1k
+    dataset:
+      name: wikitext-2
+      seq_len: 128
+      noise_prob: 0.0
+      hf_id: mikasenghaas/wikitext-2
+    model:
+      name: gpt_125m
+      lora:
+        r: 16
+        alpha: 32
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 100
+      T: 1.0
+    train_params:
+      epochs: 3
+      batch_size: 64
+      lr: 3e-4
+      reset_interval_steps: 1000
+      log_every_steps: 200
+
+  - run_id: corelora_kx4_1k
+    dataset:
+      name: wikitext-2
+      seq_len: 128
+      noise_prob: 0.0
+      hf_id: mikasenghaas/wikitext-2
+    model:
+      name: gpt_125m
+      lora:
+        r: 16
+        alpha: 32
+    algorithm: CoReLoRA
+    algorithm_params:
+      lambda_cons: 0.05
+      K: 400  # 4 × baseline horizon
+      T: 2.0
+    train_params:
+      epochs: 3
+      batch_size: 64
+      lr: 3e-4
+      reset_interval_steps: 1000
+      log_every_steps: 200
+
+  # -------------------------------- RESET = 5 k -----------------------------
+  - run_id: relora_5k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: ReLoRA
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 5000, log_every_steps: 200}
+
+  - run_id: corelora05_5k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.05, K: 100, T: 2.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 5000, log_every_steps: 200}
+
+  - run_id: corelora10_5k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.10, K: 100, T: 2.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 5000, log_every_steps: 200}
+
+  - run_id: corelora_t1_5k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.05, K: 100, T: 1.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 5000, log_every_steps: 200}
+
+  - run_id: corelora_kx4_5k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.05, K: 400, T: 2.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 5000, log_every_steps: 200}
+
+  # -------------------------------- RESET = 10 k ----------------------------
+  - run_id: relora_10k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: ReLoRA
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 10000, log_every_steps: 200}
+
+  - run_id: corelora05_10k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.05, K: 100, T: 2.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 10000, log_every_steps: 200}
+
+  - run_id: corelora10_10k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.10, K: 100, T: 2.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 10000, log_every_steps: 200}
+
+  - run_id: corelora_t1_10k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.05, K: 100, T: 1.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 10000, log_every_steps: 200}
+
+  - run_id: corelora_kx4_10k
+    dataset: {name: wikitext-2, seq_len: 128, noise_prob: 0.0, hf_id: mikasenghaas/wikitext-2}
+    model: {name: gpt_125m, lora: {r: 16, alpha: 32}}
+    algorithm: CoReLoRA
+    algorithm_params: {lambda_cons: 0.05, K: 400, T: 2.0}
+    train_params: {epochs: 3, batch_size: 64, lr: 3e-4, reset_interval_steps: 10000, log_every_steps: 200}
+
+# -----------------------------------------------------------------------------
+# Notes
+# -----
+# • *epochs* reduced to 3 so that the full grid fits comfortably on a single
+#   GPU within a few hours.  Increase to ~10 for the full paper results.
+# • *seq_len* = 128 strikes a balance between speed and faithfulness.
+# • *noise_prob* left at 0 here; simply set >0 to reproduce noisy-training
+#   ablations without touching code.
+# -----------------------------------------------------------------------------

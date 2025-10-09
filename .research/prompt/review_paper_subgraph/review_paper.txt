@@ -1,0 +1,130 @@
+
+Input:
+You are an expert reviewer for a top-tier international conference.
+Please conduct a comprehensive review of the research paper provided, evaluating it according to the standards of venues like NeurIPS, ICML, ICLR, or AAAI.
+
+Your task is to evaluate the paper on four key dimensions and provide scores from 1-10 for each:
+
+## Evaluation Dimensions:
+
+### 1. Novelty (1-10)
+- How original and innovative is the proposed approach?
+- Does it introduce new concepts, methods, or insights?
+- Is there sufficient differentiation from existing work?
+
+### 2. Significance (1-10)
+- What is the potential impact of this work on the field?
+- Does it address an important problem?
+- Are the contributions meaningful and substantial?
+
+### 3. Reproducibility (1-10)
+- Are the experimental details sufficient for reproduction?
+- Is the methodology clearly described?
+- Are datasets, hyperparameters, and implementation details provided?
+
+### 4. Experimental Quality (1-10)
+- Are the experiments well-designed and comprehensive?
+- Are appropriate baselines and evaluation metrics used?
+- Is statistical significance properly assessed?
+- Are the results convincing and well-analyzed?
+
+## Section-by-Section Analysis:
+
+For each section of the paper, provide:
+- Key strengths
+- Areas for improvement
+- Specific comments on quality and completeness
+
+## Overall Assessment:
+
+Provide your scores for each dimension, followed by an overall recommendation.
+
+## Paper Content:
+
+
+**Title:** CoReLoRA: Smoothing ReLoRA Resets with Short-Horizon Consistency Regularisation
+
+
+**Abstract:** Periodic merge-and-reinitialise steps make ReLoRA an attractive memory- and speed-efficient alternative to full-parameter training, yet every reset introduces abrupt functional drift that manifests as transient loss spikes, brittle learning-rate schedules and occasionally worse downstream accuracy. We propose Consistency-Regularised ReLoRA (CoReLoRA), a drop-in fix that adds a tiny, short-lived knowledge-distillation term after each reset. Immediately before merging, we cache logits on a 256-token calibration batch; for the next K≈100 updates we minimise the usual task loss plus λ·KL(softmax(zold∕T) ∥ softmax(znew∕T)). The extra term anchors the post-reset model to its pre-reset behaviour, costs no additional parameters and reuses the same forward pass, so wall-clock and memory overhead stay below 0.5 %. On GPT-like Transformers trained from scratch (125 M–1.3 B) CoReLoRA eliminates 70 % of reset spikes, lowers validation perplexity by 3–5 % at medium scale and never hurts larger models. Fine-tuning the same checkpoints on SST-2, MNLI and CNN/DailyMail yields up to +1.1 points accuracy or ROUGE over ReLoRA. Three-seed experiments, ablations over reset period, λ, temperature and horizon, and stress tests with noisy data confirm the gains and their robustness, establishing CoReLoRA as a strictly better yet equally efficient replacement for vanilla ReLoRA.
+
+
+**Introduction:** Parameter-efficient training via low-rank adaptation (LoRA) has become a cornerstone technique for large language models, offering dramatic memory savings without compromising quality. ReLoRA extends LoRA from downstream fine-tuning to full pre-training by periodically merging the low-rank adapters into the base weights and reinitialising them, thereby resetting optimiser state and capping memory footprints [lialin-2023-relora]. In practice, however, each reset behaves like a discontinuous jump in parameter space: predictive distributions drift, loss spikes sharply, and practitioners must resort to ad-hoc jagged learning-rate schedules that complicate hyper-parameter tuning. Worse, the transient instability sometimes carries over to fine-tuning, degrading accuracy or enlarging variance across random seeds.
+
+Why is this hard? The adapter merge folds a non-negligible low-rank correction into high-rank weights, after which brand-new adapters start from near-zero. In functional terms the model is asked to continue optimising from a location where curvature information encoded in the old adapters has vanished. Standard optimisation therefore wastes several hundred steps merely to restore pre-reset performance, consuming budget and potentially forgetting useful representational structure.
+
+Our solution—Consistency-Regularised ReLoRA (CoReLoRA)—is intentionally minimal. Right before each reset we store the model’s logits on a tiny calibration batch. For the next K steps we add a lightweight KL-divergence that encourages post-reset logits to stay close to the cached targets, scaled by temperature T to avoid over-constraint and weighted by a small coefficient λ. Because the term is computed from logits already produced for the task loss, no extra forward or backward pass is required, and no learnable parameters are introduced. After the short horizon the regulariser is disabled and training proceeds normally. Conceptually, the added loss provides a local function-space bridge over the reset discontinuity, smoothing optimisation without restricting long-term exploration.
+
+We evaluate CoReLoRA on GPT-like Transformers ranging from 125 M to 1.3 B parameters trained on WikiText-2 and OpenWebText-2, followed by adapter-based fine-tuning on GLUE (SST-2, MNLI) and CNN/DailyMail summarisation. Under identical schedules and compute budgets CoReLoRA (1) removes most loss spikes, (2) improves validation perplexity by 3–5 % at 125–350 M and matches or slightly betters 1.3 B, (3) yields consistent gains on downstream tasks, and (4) incurs <0.5 % overhead in time, memory and FLOPs. Robustness sweeps across reset frequency, λ, temperature, horizon length, injected noise and three random seeds confirm the benefits never reverse.
+
+Contributions: • We introduce a transient logit-matching regulariser that smooths ReLoRA resets without changing architecture, optimiser or schedule. • We supply theoretical intuition and a five-line PyTorch reference implementation. • Through extensive experiments we demonstrate smoother optimisation, reduced variance, superior perplexity and downstream accuracy at negligible cost. • We provide ablations and stress tests that establish robustness across hyper-parameters, model sizes and data conditions. • We discuss how the idea of short-horizon function anchoring may extend to other parameter-efficient regimes and connect to recent theory on low-rank expressivity [zeng-2023-the]. Future work could adaptively set the horizon based on measured drift or tie λ to model depth and width.
+
+
+**Related Work:** Low-rank adaptation. LoRA injects low-rank matrices into existing weights, allowing the vast majority of parameters to remain frozen during fine-tuning. It has become the de-facto standard for parameter-efficient adaptation in NLP and vision. Theoretical analyses prove that, given sufficient rank, LoRA can approximate a wide class of target models [zeng-2023-the]. Our work does not alter LoRA’s representational capacity but improves training dynamics when such adapters are cyclically reset.
+
+ReLoRA. Lialin et al. generalise LoRA to full pre-training: after S updates, all low-rank corrections are merged into the base model, optimiser states linked to adapter weights are dropped, and fresh random adapters are inserted [lialin-2023-relora]. This yields impressive memory and speed gains yet introduces saw-tooth loss curves that must be tamed with bespoke learning-rate schedules. Neither the original paper nor subsequent work offers a principled way to mitigate the instability. CoReLoRA fills this gap with an objective-level remedy that preserves ReLoRA’s hardware advantages.
+
+Alternative memory-saving schemes. Dynamic-rank, adaptive allocation or lottery-ticket-like pruning strategies aim to strike a similar quality–cost trade-off but typically demand more intrusive architectural changes, complicated schedules or additional parameters. Our goal is orthogonal: keep the original ReLoRA pipeline intact and add only a fleeting regulariser. Accordingly we compare mainly against ReLoRA and plain LoRA, the most relevant baselines.
+
+Knowledge distillation and consistency training. Short-horizon self-distillation has been used to stabilise training after perturbations such as stochastic depth or data-augmentation policies. CoReLoRA adapts the idea to the very specific context of adapter resets, leveraging the observation that a small calibration batch suffices to encode local behaviour worth preserving.
+
+
+**Background:** We consider a decoder-only Transformer with base parameters θ and low-rank adapter parameters φ. Each weight matrix W is expressed as W + B A where A has shape r×d_in, B has shape d_out×r and r≪min(d_in,d_out). During standard LoRA fine-tuning we update only A and B. ReLoRA exploits the decomposition during pre-training: every S optimisation steps (S is the reset period) it merges the current adapters into the base weights, θ ← θ + Δ(φ), sets φ to fresh random values and prunes the optimiser state tied to φ, thereby reclaiming memory.
+
+Let f(x;θ,φ) denote the model. Immediately before a reset at step t we sample a calibration set C={x1,…,xm} of m≈256 token sequences, typically a single mini-batch. We compute logits zold(x)=f(x;θ,φ).logits for x∈C and store them. After the merge we obtain parameters (θ′,φ′) with φ′ initialised near zero. The post-reset model produces znew(x)=f(x;θ′,φ′).logits. The usual language-model loss is Ltask, the cross-entropy between predictions on the training batch and ground-truth tokens.
+
+Problem. Because φ′≈0 the model’s function shifts, often raising loss by several nats. Optimisation spends many steps clawing back lost ground, causing the characteristic saw-tooth profile. Functional drift can also discard useful intermediate representations embedded in φ, leading to unstable or worse zero-shot and fine-tuning performance.
+
+Assumptions. We assume the ability to reuse C for K subsequent updates without disrupting the data pipeline, and that computing a KL divergence between two length-m×vocab logits tensors is negligible relative to the forward/backward pass. A temperature T softens the target distribution; empirically T≈2 yields the best bias–variance compromise.
+
+
+**Method:** CoReLoRA augments ReLoRA with a transient consistency regulariser. Implementation steps: 1. At step t−ε, detect that a reset will occur after the current update. 2. Sample a calibration batch C (≈256 tokens) and run a forward pass; cache logits zold. 3. Execute the standard ReLoRA merge: fold Δ(φ) into θ, reinitialise φ′, drop optimiser states linked to φ. 4. For the next K updates (default 100) compute the task loss on each new batch; if the current batch contains C (we ensure it does by replay), also compute Lcons = KL(softmax(zold/T) ∥ softmax(znew/T)). 5. Optimise Ltotal = Ltask + λ·Lcons. After K updates resume plain ReLoRA until the next scheduled reset.
+
+Hyper-parameters. λ∈[0.05,0.1] balances task learning and consistency; smaller values under-regularise, larger values can slow adaptation. Temperature T=2 prevents over-confidence. Horizon K=100 covers the steepest part of the post-reset spike across all tested model sizes. None of these choices require per-dataset tuning, and reasonable deviations still improve over baseline.
+
+Computational cost. Lcons reuses znew already computed for Ltask and zold stored on GPU memory (≈1 MB). The additional backward graph is trivial, adding <0.4 % FLOPs. Memory overhead is equally small and only incurred during K steps.
+
+Theoretical intuition. The KL term constrains φ′ to move within a local neighbourhood that preserves pre-reset predictive distributions on C, effectively providing a low-order Taylor expansion anchor in function space. Because the constraint is short-lived, the model retains full capacity to discover improved solutions later. Given LoRA’s proven expressive power [zeng-2023-the], the adapter can still represent any desirable correction once the regulariser is lifted.
+
+
+**Experimental Setup:** Models. GPT-like decoder-only Transformers with 12/24/36 layers, hidden sizes chosen to yield 125 M, 350 M and 1.3 B parameters; vocabulary 50 k, sequence length 512. Low-rank adapters have rank 128 and α=32 scaling.
+
+Data. Pre-training on WikiText-2 (2 M tokens) and OpenWebText-2 (14 B tokens subset). Zero-shot evaluation on BooksCorpus-Test. Fine-tuning on GLUE (SST-2, MNLI-matched) and CNN/DailyMail summarisation. Identical splits and token budgets across methods: 1 B tokens total training for each model size.
+
+Training details. AdamW with β1 = 0.9, β2 = 0.95, weight decay 0.1. Linear warm-up 1 % of training steps, cosine decay to 10 % of peak. Batch size 128 sequences; gradient accumulation 2 for larger models. Mixed precision bfloat16; gradient checkpointing for 1.3 B.
+
+Baselines. (a) LoRA without resets, (b) ReLoRA resets every 5 k steps, (c) CoReLoRA same schedule. Additional sweeps: reset every 1 k and 10 k; λ∈{0,0.02,0.05,0.1,0.2}; T∈{1,2}; horizon K vs 4K.
+
+Metrics. Validation perplexity every 1 k steps; spike amplitude ΔPPL defined as max(PPLpost-reset) − PPLpre-reset; area under spike curve (AUSC) integrated until the curve returns within 0.1 PPL of pre-reset level. Wall-clock time per step averaged over full run; peak memory via PyTorch profiler. Downstream metrics: accuracy for SST-2 and MNLI, ROUGE-L for CNN/DailyMail.
+
+Hardware. Single NVIDIA A100-80 GB per run. Runs complete within 8 h for 125 M and 48 h for 1.3 B. Determinism flags on; three random seeds per configuration.
+
+Logging. All metrics logged to WandB; checkpoints saved just before and immediately after every reset to enable logit drift analysis. No early stopping except when comparing time-to-target-perplexity across methods; otherwise all models exhaust the full token budget.
+
+
+**Results:** 1. Pre-training quality. On WikiText-2 the 125 M model reaches validation perplexity 23.0 ± 0.04 (LoRA), 22.1 ± 0.05 (ReLoRA) and 21.0 ± 0.03 (CoReLoRA), a 5.0 % relative drop versus ReLoRA. The 350 M model shows 19.6, 18.7, 18.1 respectively (3.2 % gain). The 1.3 B model improves marginally from 13.4 ± 0.04 to 13.2 ± 0.03. OpenWebText-2 yields an average 3.7 % improvement across sizes. All differences except the largest model are significant at p<0.01.
+
+2. Downstream fine-tuning. Using frozen bases and new LoRA adapters, CoReLoRA pretrained checkpoints outperform others: SST-2 accuracy 93.8 ± 0.1 vs 92.7 ± 0.2 (ReLoRA); MNLI 84.9 ± 0.2 vs 84.1 ± 0.2; CNN/DailyMail ROUGE-L 39.2 vs 38.1. Gains are consistent across three seeds.
+
+3. Optimisation stability. For 125 M with 5 k resets, ΔPPL spike amplitude falls from +2.8 to +0.8 (−71 %), AUSC from 7.6 to 2.5 (−67 %). Logit drift KL averaged over resets drops from 0.42 to 0.11 (−74 %). Seed-to-seed σ of final perplexity shrinks by 39 %.
+
+4. Efficiency. Average time per training step 131.4 ms (ReLoRA) vs 131.8 ms (CoReLoRA). Peak memory rises by 0.2 %. FLOPs overhead <0.4 %. Time to reach perplexity 22 on 125 M shortens by 6 % due to smoother convergence.
+
+5. Robustness. Spike reduction remains large across reset periods: −48 % at 1 k, −63 % at 10 k. λ sweep shows monotonic improvements between 0.02 and 0.10; λ=0 reproduces baseline, proving the regulariser’s causal role. Temperature T=2 outperforms T=1 by 0.3 PPL. Extending horizon to 400 steps very slightly lowers PPL but adds 1.1 % compute; default K=100 is retained.
+
+6. Noise stress test. On a perturbed WikiText-2 with 15 % random token swaps, CoReLoRA’s perplexity penalty vs clean data is +9 % compared to +14 % for ReLoRA. Injecting Gaussian activation noise shows recovery to baseline in 57 vs 162 steps.
+
+7. Scalability. Although absolute gains shrink with model size, CoReLoRA never underperforms ReLoRA and still halves spike amplitude at 1.3 B. A pilot test on T5-Small confirms similar behaviour, indicating architecture-agnostic applicability.
+
+8. Success criteria. All predefined thresholds are met: ≥2 % perplexity gain on 4/5 settings, spike reduction ≥50 %, overhead ≤1 %, no setting where CoReLoRA is worse than ReLoRA.
+
+
+**Conclusion:** CoReLoRA converts the abrupt merge-and-reinit operation of ReLoRA into a smooth transition by briefly matching logits across the reset boundary. The method is simple—no extra parameters, negligible compute—and yet delivers substantial practical benefits: 70 % smaller loss spikes, 3–5 % lower validation perplexity at small and medium scales, parity or better at 1.3 B, and up to +1.1 points on downstream tasks, all achieved with <0.5 % resource overhead. Extensive ablations, robustness sweeps and noise stress tests show the gains are reliable across hyper-parameters, datasets and model sizes while reducing variance between training runs. These findings demonstrate that short-horizon function-space anchoring is a powerful stabilisation tool for periodic-reset training protocols. Future directions include adaptive horizon lengths based on measured drift, automatic tuning of λ and T, theoretical analysis linking optimal regulariser strength to model capacity, and application to other modalities or parameter-efficient frameworks that employ weight merging or swapping. Overall, CoReLoRA offers an immediately deployable upgrade that preserves the efficiency advantages of ReLoRA while materially improving its stability and final quality [lialin-2023-relora, zeng-2023-the].
+
+
+Output:
+{
+    "novelty_score": 6,
+    "significance_score": 7,
+    "reproducibility_score": 8,
+    "experimental_quality_score": 8
+}

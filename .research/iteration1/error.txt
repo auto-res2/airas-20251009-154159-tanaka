@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/src/train.py", line 246, in <module>
+    train(cfg, args.results_dir)
+  File "/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/src/train.py", line 85, in train
+    model = mdl.get_model(model_cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/src/model.py", line 128, in get_model
+    raise ValueError(f"Unknown model '{name}'.")
+ValueError: Unknown model 'gpt'.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/src/main.py", line 108, in <module>
+    main(args)
+  File "/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/src/main.py", line 88, in main
+    _run_subprocess(cmd, stdout_path, stderr_path)
+  File "/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/src/main.py", line 52, in _run_subprocess
+    raise subprocess.CalledProcessError(proc.returncode, cmd)
+subprocess.CalledProcessError: Command '['/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.venv/bin/python3', '-m', 'src.train', '--config', '/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/fullparam_smoke/exp_config.yaml', '--results-dir', '/home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/fullparam_smoke']' returned non-zero exit status 1.

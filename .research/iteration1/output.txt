@@ -1,0 +1,5 @@
+=== [PHASE 1/2] Smoke test start Thu Oct  9 04:03:55 PM UTC 2025 ===
+
+>>> Launching fullparam_smoke
+$ /home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.venv/bin/python3 -m src.train --config /home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/fullparam_smoke/exp_config.yaml --results-dir /home/toma/pt-80-1-a-13/_work/airas-20251009-154159-tanaka/airas-20251009-154159-tanaka/.research/iteration1/fullparam_smoke
+

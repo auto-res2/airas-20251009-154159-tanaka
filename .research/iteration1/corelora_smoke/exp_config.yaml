@@ -1,0 +1,26 @@
+algorithm: CoReLoRA
+algorithm_params:
+  K: 5
+  T: 2.0
+  lambda_cons: 0.05
+dataset:
+  name: synthetic
+  seq_len: 32
+  val_split: 0.1
+  vocab_size: 100
+model:
+  d_model: 64
+  lora:
+    alpha: 8
+    r: 4
+  n_heads: 2
+  n_layers: 2
+  name: gpt
+  vocab_size: 100
+run_id: corelora_smoke
+train_params:
+  batch_size: 8
+  epochs: 1
+  log_every_steps: 10
+  lr: 1e-3
+  reset_interval_steps: 50

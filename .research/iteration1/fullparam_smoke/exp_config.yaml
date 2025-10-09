@@ -1,0 +1,21 @@
+algorithm: full-param
+dataset:
+  name: synthetic
+  seq_len: 32
+  val_split: 0.1
+  vocab_size: 100
+model:
+  d_model: 64
+  lora:
+    alpha: 1
+    r: 0
+  n_heads: 2
+  n_layers: 2
+  name: toy_transformer
+  vocab_size: 100
+run_id: fullparam_smoke
+train_params:
+  batch_size: 8
+  epochs: 1
+  log_every_steps: 10
+  lr: 1e-3
